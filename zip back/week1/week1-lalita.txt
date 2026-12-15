@@ -1,0 +1,3 @@
+Week 1 - Lalita Chaudhari
+AeroTwin Project - My first tracked commit for internship
+I am learning GitHub push, commit and pull request
