@@ -1,3 +1,5 @@
 Week 1 - Lalita Chaudhari
 AeroTwin Project - My first tracked commit for internship
 I am learning GitHub push, commit and pull request
+Dec 20 - Today I am learning commit on different days for Mid review
+I am working on AeroTwin project daily and pushing small progress
