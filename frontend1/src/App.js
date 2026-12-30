@@ -131,31 +131,67 @@ export default function App() {
             <button className="run-btn" style={{ background: "linear-gradient(90deg,#00a86b,#00e5a0)" }} onClick={downloadCSV}>📥 Download CSV</button>
           </section>
           <section className="pro-viewer">
-            <div className="viewer-top"><span>🟢 Live • {mode} • {stage}</span><span>{shutdown ? "Engine OFF" : "Temp Map"}</span></div>
-            <div className="blade-stage">
-              <div className="css-blade" style={{ background: bladeColor, width: `${135 * bladeSize / 100}px`, opacity: shutdown ? 0.5 : 1 }}>
-                <div className="blade-tip">TIP {stats.maxT}K {shutdown ? "❄️" : "🔥"}</div>
-                <div className="blade-mid">{shutdown ? "ENGINE OFF" : "MID 1100K"}</div>
-                <div className="blade-root">ROOT {shutdown ? "300K" : "650K"} ❄️</div>
-                {cooling && !shutdown && <div className="cool-line" />}
-                {stress && !shutdown && <div className="stress-dot" />}
-                {crack && !shutdown && <div style={{ position: "absolute", left: "20px", top: "120px", width: "3px", height: "90px", background: "#000", transform: "rotate(12deg)", borderRadius: "4px" }} />}
-                {crack && !shutdown && <div style={{ position: "absolute", left: "16px", top: "112px", background: "#ff0000", color: "#fff", fontSize: "9px", fontWeight: "900", padding: "2px 5px", borderRadius: "4px" }}>CRACK!</div>}
-                {shutdown && <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", background: "#000", color: "#fff", padding: "6px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: "900" }}>🛑 OFF</div>}
-              </div>
-              <div className="blade-platform">PLATFORM • CMSX-4</div>
-              <div className="blade-disc">ROTOR DISC • {stats.rpm} RPM</div>
-              <p style={{ fontSize: "11px", color: "#7fa3c9", marginTop: "10px" }}>{shutdown ? "Engine Shutdown - Press RESTART" : crack ? "💥 CRACK: 2.4mm - STOP Engine!" : "No Crack - Healthy"} • Gas {gasTemp}K • Coolant {coolantTemp}K</p>
-            </div>
-            <div className="colorbar"><span>300K</span><div className="bar" /><span>{stats.maxT}K</span></div>
-            <div className="viewer-bottom"><span>📍 Leading Edge ~{stats.maxT}K</span><span>Cavity 450K</span><span>Stress {stats.stressVal} MPa</span></div>
-            {compare && <div className="chart-card"><h4>🆚 PINN vs CFD COMPARISON</h4><div className="trow"><span>PINN</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "85%" }} /></div><b>{stats.maxT}K • 0.048s</b></div><div className="trow"><span>CFD</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "88%" }} /></div><b>{stats.cfdTemp}K • 120 hrs</b></div><p>PINN is 9,000,000x faster with only 1.82% error!</p></div>}
-            <div className="chart-card"><h4>📉 PINN LOSS CONVERGENCE</h4><div className="bars">{LOSS_DATA.map((v, i) => <div key={i} className="bar-col"><div className="bar-fill" style={{ height: `${Math.max(4, v * 100)}%` }} /><span>{i + 1}k</span></div>)}</div><p>Loss 0.85 → 0.0014 • Converged ✓</p></div>
-            <div className="chart-card"><h4>🌡️ TEMP BY SENSOR</h4>{SENSOR_DATA.map(s => <div key={s.id} className="trow"><span>{s.loc}</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: `${(s.measured / 1600) * 100}%` }} /></div><b>{s.measured}K</b><small style={{ color: s.status === "Hot" ? "#ff5a5a" : "#22ff88" }}>• {s.status}</small></div>)}</div>
-            <div className="chart-card"><h4>🕑 HISTORY</h4><table className="htable"><thead><tr><th>Time</th><th>Temp</th><th>Stress</th><th>Error</th></tr></thead><tbody>{HISTORY.map(h => <tr key={h.t}><td>{h.t}</td><td>{h.temp}K</td><td>{h.stress} MPa</td><td>{h.err}%</td></tr>)}</tbody></table></div>
-            {heatmapPhoto ? (<div style={{ marginTop: "14px" }}><b>📊 PYTHON HEATMAP:</b><img src={heatmapPhoto} alt="Heatmap" style={{ width: "100%", borderRadius: "12px", border: "2px solid #22ff88", marginTop: "6px" }} /><button className="run-btn" style={{ background: "linear-gradient(90deg,#ff4444,#ff6b00)" }} onClick={() => setHeatmapPhoto(null)}>✖ Remove</button></div>) : (<div style={{ marginTop: "14px", background: "#071426", border: "1px dashed #22ff88", borderRadius: "12px", padding: "16px", textAlign: "center", fontSize: "12px", color: "#a8c2dd" }}>📊 <b>PYTHON HEATMAP</b><br />Upload from right panel.</div>)}
-            {resultPhoto && <div style={{ marginTop: "12px" }}><b>📸 RESULT:</b><img src={resultPhoto} alt="Result" style={{ width: "100%", borderRadius: "12px", marginTop: "6px" }} /></div>}
-          </section>
+  <div className="viewer-top"><span>🟢 Live • {mode} • {stage}</span><span>{activeTab}</span></div>
+
+  {/* 1. 3D TURBINE - Blade */}
+  {activeTab === "3D Turbine Assembly" && (
+    <>
+      <div className="blade-stage">
+        <div className="css-blade" style={{ background: bladeColor, width: `${135 * bladeSize / 100}px`, opacity: shutdown ? 0.5 : 1 }}>
+          <div className="blade-tip">TIP {stats.maxT}K {shutdown ? "❄️" : "🔥"}</div>
+          <div className="blade-mid">{shutdown ? "ENGINE OFF" : "MID 1100K"}</div>
+          <div className="blade-root">ROOT {shutdown ? "300K" : "650K"} ❄️</div>
+          {cooling && !shutdown && <div className="cool-line" />}
+          {stress && !shutdown && <div className="stress-dot" />}
+          {crack && !shutdown && <div style={{ position: "absolute", left: "20px", top: "120px", width: "3px", height: "90px", background: "#000", transform: "rotate(12deg)" }} />}
+          {crack && !shutdown && <div style={{ position: "absolute", left: "16px", top: "112px", background: "#ff0000", color: "#fff", fontSize: "9px", fontWeight: "900", padding: "2px 5px", borderRadius: "4px" }}>CRACK!</div>}
+        </div>
+        <div className="blade-platform">PLATFORM • CMSX-4</div>
+        <div className="blade-disc">ROTOR DISC • {stats.rpm} RPM</div>
+      </div>
+      <div className="colorbar"><span>300K</span><div className="bar" /><span>{stats.maxT}K</span></div>
+      <p style={{ fontSize: "12px", color: "#a8c2dd", marginTop: "10px" }}>Blade 3D View - Gas {gasTemp}K • Coolant {coolantTemp}K • {crack ? "💥 CRACK!" : "Healthy"}</p>
+    </>
+  )}
+
+  {/* 2. THERMAL STRESS */}
+  {activeTab === "Thermal Stress Analytics" && (
+    <div className="chart-card"><h4>💥 THERMAL STRESS ANALYTICS</h4><p style={{ fontSize: "18px", color: "#fff" }}>Max Stress: <b style={{ color: crack ? "#ff5a5a" : "#22ff88" }}>{stats.stressVal} MPa</b></p><p>von Mises • Safety Factor 1.8 • Yield 950 MPa</p><div className="trow"><span>Leading Edge</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "88%" }} /></div><b>512 MPa</b></div><div className="trow"><span>Mid Chord</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "60%" }} /></div><b>412 MPa</b></div><div className="trow"><span>Trailing Edge</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "35%" }} /></div><b>280 MPa</b></div>{crack && <p style={{ color: "#ff5a5a", fontWeight: "800" }}>⚠️ CRACK: 2.4mm - Stress vadhlay!</p>}</div>
+  )}
+
+  {/* 3. PINN LOSS */}
+  {activeTab === "PINN Loss & PDE Convergence" && (
+    <div className="chart-card"><h4>📉 PINN LOSS & PDE CONVERGENCE</h4><div className="bars">{LOSS_DATA.map((v, i) => <div key={i} className="bar-col"><div className="bar-fill" style={{ height: `${Math.max(4, v * 100)}%` }} /><span>{i + 1}k</span></div>)}</div><p>Loss 0.85 → 0.0014 • PDE Loss 1.43e-4 • Converged ✓<br />MLP 4-64-64-64-1 • Epochs 5000 • Collocation {collocation * 12500}</p></div>
+  )}
+
+  {/* 4. SENSOR */}
+  {activeTab === "Sensor Integration" && (
+    <div className="chart-card"><h4>📡 SENSOR INTEGRATION - CLICK KAR</h4>{SENSOR_DATA.map(s => <div key={s.id} className={selectedSensor === s.id ? "sensor sel-sensor" : "sensor"} onClick={() => setSelectedSensor(s.id)} style={{ cursor: "pointer" }}><span>{s.id} • {s.loc}</span><b>{s.measured}K / Predicted {s.predicted}K</b><small>{(((s.measured - s.predicted) / s.measured) * 100).toFixed(2)}% Error • {s.status}</small>{selectedSensor === s.id && <p style={{ color: "#00e5ff" }}>✅ Selected!</p>}</div>)}</div>
+  )}
+
+  {/* 5. BENCHMARK */}
+  {activeTab === "Model Performance & Benchmarks" && (
+    <div className="chart-card"><h4>🏆 MODEL PERFORMANCE</h4><p>PINN: 0.048s • CFD: 120 hrs • <b className="green">Speedup 9,000,000x</b></p><div className="trow"><span>PINN Accuracy</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "98%" }} /></div><b>98.18%</b></div><div className="trow"><span>CFD Accuracy</span><div className="tbar-bg"><div className="tbar-fill" style={{ width: "99%" }} /></div><b>99.5%</b></div><p>Error 1.82% • Within 2% Target ✅</p></div>
+  )}
+
+  {/* 6. TIME SERIES */}
+  {activeTab === "Time Series Playback (0-10s)" && (
+    <div className="chart-card"><h4>🕑 TIME SERIES (0-10s)</h4><p>Time: <b>{time}s</b> • Temp: <b>{stats.maxT}K</b> • Stress: <b>{stats.stressVal} MPa</b></p><p>Play dabun bagh - Time vadhel, Temp pan badlel!</p><button className="run-btn" onClick={() => setPlaying(!playing)}>{playing ? "⏸ Pause" : "▶ Play Time Series"}</button><table className="htable"><thead><tr><th>Time</th><th>Temp</th><th>Stress</th></tr></thead><tbody>{HISTORY.map(h => <tr key={h.t}><td>{h.t}</td><td>{h.temp}K</td><td>{h.stress} MPa</td></tr>)}</tbody></table></div>
+  )}
+
+  {/* 7. HISTORY */}
+  {activeTab === "Prediction History" && (
+    <div className="chart-card"><h4>📜 PREDICTION HISTORY</h4><table className="htable"><thead><tr><th>Time</th><th>Temp</th><th>Stress</th><th>Error</th></tr></thead><tbody>{HISTORY.map(h => <tr key={h.t}><td>{h.t}</td><td>{h.temp}K</td><td>{h.stress} MPa</td><td>{h.err}%</td></tr>)}</tbody></table></div>
+  )}
+
+  {/* 8. EXPORT */}
+  {activeTab === "Export Data" && (
+    <div className="chart-card"><h4>📥 EXPORT DATA</h4><p>Report, CSV, Heatmap download kar!</p><button className="run-btn" onClick={downloadCSV}>📥 Download CSV</button><button className="run-btn" onClick={() => alert(`Report!\nMax ${stats.maxT}K\nStress ${stats.stressVal} MPa`)}>⬇ Export Report</button></div>
+  )}
+
+  {/* Heatmap - Saglya Page var disel */}
+  {heatmapPhoto ? (<div style={{ marginTop: "14px" }}><b>📊 PYTHON HEATMAP:</b><img src={heatmapPhoto} alt="Heatmap" style={{ width: "100%", borderRadius: "12px", border: "2px solid #22ff88", marginTop: "6px" }} /></div>) : (<div style={{ marginTop: "14px", background: "#071426", border: "1px dashed #22ff88", borderRadius: "12px", padding: "16px", textAlign: "center", fontSize: "12px", color: "#a8c2dd" }}>📊 <b>PYTHON HEATMAP</b><br />Upload from right panel.</div>)}
+</section>
           <aside className="pro-right">
             <div className="r-card" style={{ borderColor: "#ff00ff", borderWidth: "2px", boxShadow: "0 0 24px #ff00ff33" }}>
               <h4>🤖 AI ENGINEER CHAT - ASK ANYTHING</h4>
